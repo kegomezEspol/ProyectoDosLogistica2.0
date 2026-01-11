@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Cálculo Tarifario Integral - Logística Grupo 3</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.8em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.4em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            width: 100%;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .results {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .results-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .results-header h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+
+        .results-info {
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        thead {
+            background: #2c3e50;
+            color: white;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85em;
+            letter-spacing: 1px;
+        }
+
+        tbody tr {
+            transition: background-color 0.3s;
+        }
+
+        tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .note {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 4px;
+            color: #856404;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 1.3em;
+            }
+
+            table {
+                font-size: 0.85em;
+            }
+
+            th, td {
+                padding: 10px 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚛 Sistema de Cálculo Tarifario Integral</h1>
+            <p>Logística Grupo 3</p>
+        </div>
+
+        <div class="content">
+            <div class="section">
+                <h2>📍 Selección de Ruta</h2>
+                <div class="input-group">
+                    <label for="ruta">Seleccione la ruta de transporte:</label>
+                    <select id="ruta">
+                        <option value="">-- Seleccione una ruta --</option>
+                        <option value="390">Guayaquil → Quito (390 km)</option>
+                        <option value="196">Guayaquil → Cuenca (196 km)</option>
+                        <option value="410">Guayaquil → Loja (410 km)</option>
+                        <option value="447">Guayaquil → Esmeraldas (447 km)</option>
+                        <option value="533">Guayaquil → Ibarra (533 km)</option>
+                        <option value="268">Guayaquil → Santo Domingo (268 km)</option>
+                        <option value="180">Guayaquil → Manta (180 km)</option>
+                        <option value="176">Guayaquil → Machala (176 km)</option>
+                        <option value="175">Guayaquil → Portoviejo (175 km)</option>
+                        <option value="658">Guayaquil → Lago Agrio (658 km)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>💰 Costos Adicionales</h2>
+                <div class="input-group">
+                    <label for="peaje">Costo total de peajes ($):</label>
+                    <input type="number" id="peaje" min="0" step="0.01" placeholder="Ej: 15.50">
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🛣️ Estado de la Vía</h2>
+                <div class="input-group">
+                    <label for="via">Condición de la carretera:</label>
+                    <select id="via">
+                        <option value="1.0">Bueno (Factor: 1.0)</option>
+                        <option value="1.15">Regular (Factor: 1.15)</option>
+                        <option value="1.25">Malo (Factor: 1.25)</option>
+                    </select>
+                </div>
+            </div>
+
+            <button class="btn" onclick="calcularTarifas()">Calcular Tarifas</button>
+
+            <div class="results" id="results">
+                <div class="results-header">
+                    <h3>📊 Informe Tarifario Comparativo</h3>
+                    <div class="results-info" id="resultsInfo"></div>
+                </div>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Vehículo</th>
+                                <th class="text-right">C. Fijo</th>
+                                <th class="text-right">C. Variable</th>
+                                <th class="text-right">Subtotal</th>
+                                <th class="text-right">Util (15%)</th>
+                                <th class="text-right">Tarifa Final</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultsTable"></tbody>
+                    </table>
+                </div>
+
+                <div class="note">
+                    <strong>Nota:</strong> El cálculo considera el factor de ajuste por orografía/vía y el margen de rentabilidad técnica del 15%.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const vehiculos = [
+            {id: 1, nombre: 'Liviano 3.5 t', cf: 930.00, cv_km: 0.23},
+            {id: 2, nombre: 'Pequeño 4 t', cf: 970.00, cv_km: 0.25},
+            {id: 3, nombre: 'Pequeño 5 t', cf: 1010.00, cv_km: 0.27},
+            {id: 4, nombre: 'Rígido 8-10 t', cf: 1110.00, cv_km: 0.36},
+            {id: 5, nombre: 'Rígido 10-12 t', cf: 1190.00, cv_km: 0.43},
+            {id: 6, nombre: 'Rígido 13-15 t', cf: 1280.00, cv_km: 0.50},
+            {id: 7, nombre: 'Semi 25-28 t', cf: 1470.00, cv_km: 0.70},
+            {id: 8, nombre: 'Tracto 30-32 t', cf: 1550.00, cv_km: 0.75},
+            {id: 9, nombre: 'Semi 33-35 t', cf: 1630.00, cv_km: 0.81}
+        ];
+
+        const rutaNombres = {
+            '390': 'Guayaquil → Quito',
+            '196': 'Guayaquil → Cuenca',
+            '410': 'Guayaquil → Loja',
+            '447': 'Guayaquil → Esmeraldas',
+            '533': 'Guayaquil → Ibarra',
+            '268': 'Guayaquil → Santo Domingo',
+            '180': 'Guayaquil → Manta',
+            '176': 'Guayaquil → Machala',
+            '175': 'Guayaquil → Portoviejo',
+            '658': 'Guayaquil → Lago Agrio'
+        };
+
+        function calcularTarifas() {
+            const rutaSelect = document.getElementById('ruta');
+            const peajeInput = document.getElementById('peaje');
+            const viaSelect = document.getElementById('via');
+
+            const distancia = parseFloat(rutaSelect.value);
+            const peaje = parseFloat(peajeInput.value) || 0;
+            const phi = parseFloat(viaSelect.value);
+
+            if (!distancia) {
+                alert('Por favor, seleccione una ruta válida.');
+                return;
+            }
+
+            const rutaNombre = rutaNombres[rutaSelect.value];
+            const estadoTexto = {
+                '1.0': 'Bueno',
+                '1.15': 'Regular',
+                '1.25': 'Malo'
+            }[phi];
+
+            const u_margen = 0.15;
+            let html = '';
+
+            vehiculos.forEach(v => {
+                const c_variable_total = v.cv_km * distancia * phi;
+                const costo_operativo = v.cf + c_variable_total;
+                const utilidad = costo_operativo * u_margen;
+                const tarifa_final = (costo_operativo + utilidad) + peaje;
+
+                html += `
+                    <tr>
+                        <td>${v.id}</td>
+                        <td><strong>${v.nombre}</strong></td>
+                        <td class="text-right">$${v.cf.toFixed(2)}</td>
+                        <td class="text-right">$${c_variable_total.toFixed(2)}</td>
+                        <td class="text-right">$${costo_operativo.toFixed(2)}</td>
+                        <td class="text-right">$${utilidad.toFixed(2)}</td>
+                        <td class="text-right"><strong>$${tarifa_final.toFixed(2)}</strong></td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('resultsInfo').innerHTML = `
+                <strong>Ruta:</strong> ${rutaNombre} | 
+                <strong>Distancia:</strong> ${distancia} km | 
+                <strong>Vía:</strong> ${estadoTexto} (φ=${phi}) | 
+                <strong>Peajes:</strong> $${peaje.toFixed(2)}
+            `;
+
+            document.getElementById('resultsTable').innerHTML = html;
+            document.getElementById('results').classList.add('show');
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
